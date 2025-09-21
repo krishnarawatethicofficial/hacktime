@@ -1,0 +1,53 @@
+{
+  "Monday": [
+    { "start": "09:00", "end": "10:00", "title": "English (L)" },
+    { "start": "10:00", "end": "11:00", "title": "Physics (L)" },
+    { "start": "11:00", "end": "12:00", "title": "Maths - I (L)" },
+    { "start": "12:00", "end": "13:00", "title": "PPS (L)" },
+    { "start": "13:00", "end": "14:00", "title": "LUNCH", "type": "break" },
+    { "start": "14:00", "end": "17:00", "title": "Idea Workshop", "group": "G1" },
+    { "start": "14:00", "end": "16:00", "title": "English Lab", "group": "G2" }
+  ],
+  "Tuesday": [
+    { "start": "09:00", "end": "10:00", "title": "Physics (L)" },
+    { "start": "10:00", "end": "11:00", "title": "English (L)" },
+    { "start": "11:00", "end": "12:00", "title": "Maths - I (L)" },
+    { "start": "12:00", "end": "13:00", "title": "PPS (L)" },
+    { "start": "13:00", "end": "14:00", "title": "LUNCH", "type": "break" },
+    { "start": "14:00", "end": "17:00", "title": "Idea Workshop", "group": "G2" },
+    { "start": "14:00", "end": "16:00", "title": "English Lab", "group": "G3" }
+  ],
+  "Wednesday": [
+    { "start": "09:00", "end": "10:00", "title": "Universal Human Values (L)" },
+    { "start": "10:00", "end": "11:00", "title": "Physics (L)" },
+    { "start": "11:00", "end": "12:00", "title": "Maths - I (L)" },
+    { "start": "12:00", "end": "13:00", "title": "PPS (L)" },
+    { "start": "13:00", "end": "14:00", "title": "LUNCH", "type": "break" },
+    { "start": "14:00", "end": "15:00", "title": "PPS Lab", "group": "G1" },
+    { "start": "14:00", "end": "15:00", "title": "Physics Lab", "group": "G2" },
+    { "start": "14:00", "end": "15:00", "title": "English Lab", "group": "G1" }
+  ],
+  "Thursday": [
+    { "start": "09:00", "end": "10:00", "title": "Personality Dev. & Soft Skills (L)" },
+    { "start": "10:00", "end": "11:00", "title": "Universal Human Values (L)" },
+    { "start": "11:00", "end": "12:00", "title": "Physics (T)", "group": "G3" },
+    { "start": "11:00", "end": "12:00", "title": "Maths - I (T)", "group": "G2" },
+    { "start": "12:00", "end": "13:00", "title": "Physics (T)", "group": "G1" },
+    { "start": "12:00", "end": "13:00", "title": "Maths - I (T)", "group": "G3" },
+    { "start": "13:00", "end": "14:00", "title": "LUNCH", "type": "break" },
+    { "start": "14:00", "end": "15:00", "title": "PPS Lab", "group": "G2" },
+    { "start": "14:00", "end": "16:00", "title": "Physics Lab", "group": "G3" }
+  ],
+  "Friday": [
+    { "start": "09:00", "end": "10:00", "title": "Personality Dev. & Soft Skills (L)" },
+    { "start": "10:00", "end": "11:00", "title": "Universal Human Values (L)" },
+    { "start": "11:00", "end": "13:00", "title": "PPS Lab", "group": "G3" },
+    { "start": "11:00", "end": "12:00", "title": "Maths - I (T)", "group": "G1" },
+    { "start": "12:00", "end": "13:00", "title": "Physics (T)", "group": "G2" },
+    { "start": "13:00", "end": "14:00", "title": "LUNCH", "type": "break" },
+    { "start": "14:00", "end": "17:00", "title": "Idea Workshop", "group": "G3" },
+    { "start": "14:00", "end": "16:00", "title": "Physics Lab", "group": "G1" }
+  ],
+  "Saturday": [],
+  "Sunday": []
+}

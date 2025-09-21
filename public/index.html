@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Timetable</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root{--bg:#0b0f15;--panel:#121825;--muted:#8aa1b1;--text:#e7eef5;--accent:#5cc8ff;--ok:#4ade80;--warn:#fbbf24;--danger:#fb7185;--card:#0f1522;--shadow:0 10px 30px rgba(0,0,0,.35)}
+    body.light{--bg:#f7f9fc;--panel:#ffffff;--muted:#5a6c7f;--text:#17223b;--accent:#3a7afe;--ok:#198754;--warn:#f59e0b;--danger:#dc3545;--card:#ffffff;--shadow:0 6px 20px rgba(0,0,0,.1)}
+    body.floral{--bg:#fff1f5;--panel:#ffe5ec;--muted:#a65876;--text:#4c0033;--accent:#d81159;--ok:#74c69d;--warn:#fca311;--danger:#e63946;--card:#ffe5ec;--shadow:0 6px 20px rgba(200,100,150,.15)}
+    body.sky{--bg:#e0f7fa;--panel:#ffffff;--muted:#5a7aa5;--text:#12263a;--accent:#00bcd4;--ok:#2ca58d;--warn:#ffb74d;--danger:#ff8a65;--card:#ffffff;--shadow:0 6px 20px rgba(0,128,255,.15)}
+    html,body{height:100%}
+    body{margin:0;background:var(--bg);color:var(--text);font:500 16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial;transition:background-color .3s,color .3s}
+    .wrap{max-width:980px;margin:24px auto;padding:0 16px 40px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+    h1{font-size:clamp(20px,3.5vw,28px);margin:0;letter-spacing:.3px}
+    .badge{display:inline-flex;align-items:center;border:1px solid rgba(32,48,71,.5);background:var(--panel);padding:8px 12px;border-radius:14px;color:var(--muted);gap:8px}
+    .grid{display:grid;grid-template-columns:1fr;gap:16px}
+    @media(min-width:840px){.grid{grid-template-columns:1.2fr 1fr}}
+    .card{background:var(--card);border:1px solid rgba(29,42,63,.4);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+    .card>.hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid rgba(29,42,63,.4)}
+    .card>.bd{padding:16px}
+    .tag{font-size:12px;padding:4px 8px;border-radius:999px;background:var(--panel);border:1px solid rgba(32,48,71,.5);color:var(--muted)}
+    .big{font-size:clamp(22px,3vw,30px);font-weight:700;line-height:1.2}
+    .time{font-variant-numeric:tabular-nums;letter-spacing:.3px}
+    .row{display:flex;gap:14px;align-items:center}
+    .pill{padding:6px 10px;border-radius:999px;border:1px solid rgba(32,48,71,.5);background:var(--panel);color:var(--muted);text-decoration:none}
+    .ok{color:var(--ok)}
+    .warn{color:var(--warn)}
+    .danger{color:var(--danger)}
+    .progress{height:8px;background:var(--panel);border:1px solid rgba(32,48,71,.5);border-radius:999px;overflow:hidden}
+    .progress>span{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#a3e3ff);transition:width .3s ease}
+    .timeline{display:flex;flex-direction:column;gap:10px}
+    .slot{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;border:1px solid rgba(29,42,63,.4);background:var(--panel);transition:border-color .2s ease,box-shadow .2s ease}
+    .slot.now{border-color:var(--accent);box-shadow:0 0 0 3px rgba(92,200,255,.1) inset}
+    .slot .title{font-weight:700}
+    .slot .meta{color:var(--muted);font-size:13px}
+    .controls{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:18px;align-items:center}
+    label{display:flex;align-items:center;gap:8px;font-size:14px}
+    select,button,textarea{background:var(--panel);color:var(--text);border:1px solid rgba(29,42,63,.4);border-radius:10px;padding:10px 12px;font:500 14px system-ui}
+    select,button{appearance:none}
+    button{cursor:pointer;transition:background-color .2s ease,color .2s ease,box-shadow .2s ease}
+    button:hover{box-shadow:0 2px 6px rgba(0,0,0,.15)}
+    .muted{color:var(--muted)}
+    .editor{display:none}
+    .editor.show{display:block}
+    textarea{width:100%;min-height:260px}
+    footer{margin-top:18px;color:var(--muted);font-size:13px}
+    a{color:var(--accent)}
+    #nowList .slot+.slot{margin-top:10px}
+    #nextList{display:grid;gap:10px}
+    .holiday-info{margin-bottom:12px;padding:12px;background:var(--panel);border:1px solid rgba(29,42,63,.4);border-radius:12px}
+    .holiday-info h3{margin:0 0 4px;font-size:18px;font-weight:700}
+    .holiday-info .range{font-size:13px;color:var(--muted)}
+    .holiday-info ul{margin:6px 0 0 18px}
+  </style>
+</head>
+<body class="sky">
+<div class="wrap" id="app">
+  <div id="loginPane" class="max-w-sm mx-auto" style="display:none">
+    <h2 class="text-xl font-bold mb-4">Login</h2>
+    <input id="usernameInput" class="w-full mb-3 p-2 rounded-md" placeholder="Username">
+    <input id="passwordInput" type="password" class="w-full mb-3 p-2 rounded-md" placeholder="Password">
+    <button id="loginButton" class="w-full bg-blue-500 text-white p-2 rounded-md">Login</button>
+    <p id="loginError" class="text-red-500 mt-2"></p>
+  </div>
+  <div id="schedulePane" style="display:none">
+    <header>
+      <h1>Timetable</h1>
+      <div class="badge">
+        <span id="dateLeft">—</span>
+        <span id="clock">—</span>
+      </div>
+    </header>
+    <div class="controls">
+      <label><select id="groupSel"><option value="ALL">ALL</option><option value="G1">G1</option><option value="G2">G2</option><option value="G3">G3</option></select></label>
+      <label><select id="daySel"><option value="auto">Today</option><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select></label>
+      <label><select id="themeSel"><option value="dark">Dark</option><option value="light">Light</option><option value="floral">Floral</option><option value="sky">Sky Blue</option></select></label>
+      <button id="resetBtn" title="Reset">Reset</button>
+    </div>
+    <div class="grid">
+      <section class="card" id="nowCard">
+        <div class="hd">
+          <span class="tag">Now</span>
+          <span class="tag" id="liveTag">• live</span>
+        </div>
+        <div class="bd">
+          <div class="big" id="nowTitle">No class right now</div>
+          <div class="row" id="nowRow" style="margin:8px 0 10px">
+            <span class="pill time" id="nowTime">—</span>
+            <span class="pill" id="nowGroup"></span>
+          </div>
+          <div class="progress" id="nowProgress"><span id="nowProg" style="width:0%"></span></div>
+          <div class="muted" id="nowCountdown" style="margin-top:8px"></div>
+          <div id="nowList" style="display:none"></div>
+        </div>
+      </section>
+      <section class="card" id="nextCard">
+        <div class="hd"><span class="tag">Next</span></div>
+        <div class="bd">
+          <div class="big" id="nextTitle">Finished for today ✅</div>
+          <div class="row" style="margin:8px 0 0">
+            <span class="pill time" id="nextTime">—</span>
+            <span class="pill" id="nextGroup"></span>
+          </div>
+          <div class="muted" id="tomorrowHint" style="margin-top:10px"></div>
+          <div id="nextList"></div>
+        </div>
+      </section>
+    </div>
+    <section class="card" style="margin-top:16px">
+      <div class="hd"><span class="tag" id="dayLabel">Today</span><span class="muted"></span></div>
+      <div class="bd">
+        <div id="holidayInfo" class="holiday-info" style="display:none"></div>
+        <div class="timeline" id="timeline"></div>
+      </div>
+    </section>
+    <footer>
+      <p><a href="holiday.html" class="underline">Manage Holidays</a></p>
+    </footer>
+  </div>
+</div>
+<script>
+const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),toMin=t=>{const[h,m]=t.split(':').map(Number);return h*60+m},to12=hm=>{let[h,m]=hm.split(':').map(Number);const ap=h>=12?'PM':'AM';h=(h%12)||12;return h+':'+pad(m)+' '+ap},nowIST=()=>{const d=new Date();const s=new Intl.DateTimeFormat('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true,timeZone:'Asia/Kolkata'}).format(d);return s.replace(/^0/,'')};
+let scheduleData={};
+const LS_THEME='live-timetable-theme',LS_GROUP='live-timetable-group';
+function applyTheme(){const t=localStorage.getItem(LS_THEME)||'dark';document.body.classList.remove('light','floral','sky');if(t!=='dark')document.body.classList.add(t);const sel=$('#themeSel');if(sel&&sel.value!==t)sel.value=t}
+function setTheme(t){localStorage.setItem(LS_THEME,t);applyTheme()}
+function setGroup(g){localStorage.setItem(LS_GROUP,g)}
+function getGroup(){return localStorage.getItem(LS_GROUP)||'ALL'}
+function pickDay(schedule,override){return override&&override!=='auto'?override:new Date().toLocaleDateString('en-IN',{weekday:'long'})}
+function normalizeSlots(slots,selGroup){return(slots||[]).filter(s=>!s.group||selGroup==='ALL'||s.group===selGroup).map(s=>({...s,_start:toMin(s.start),_end:toMin(s.end)})).sort((a,b)=>a._start-b._start)}
+function findNextBatch(slots,nowMin){const future=slots.filter(s=>s._start>nowMin);if(!future.length)return[];const first=future[0]._start;return future.filter(s=>s._start===first)}
+function nextDayFirst(schedule,fromDay){const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];let i=days.indexOf(fromDay);for(let step=1;step<=7;step++){const d=days[(i+step)%7];const slots=normalizeSlots(schedule[d]||[],$('#groupSel').value);if(slots.length){return{day:d,first:slots[0]}}}return null}
+function render(){const now=new Date();$('#dateLeft').textContent=now.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});$('#clock').textContent=nowIST();const selGroup=$('#groupSel').value;const day=pickDay(scheduleData,$('#daySel').value);const liveTag=$('#liveTag');if($('#daySel').value==='auto'){liveTag.textContent=new Date().toLocaleDateString('en-IN',{weekday:'long'});liveTag.style.display=''}else{liveTag.style.display='none'}$('#dayLabel').textContent=(day===new Date().toLocaleDateString('en-IN',{weekday:'long'})&&$('#daySel').value==='auto')?'Today':day;$('#holidayInfo').style.display='none';const nowMin=now.getHours()*60+now.getMinutes();const slots=normalizeSlots(scheduleData[day]||[],selGroup);const tl=$('#timeline');tl.innerHTML='';for(const s of slots){const el=document.createElement('div');el.className='slot';if(nowMin>=s._start&&nowMin<s._end)el.classList.add('now');el.innerHTML='<div class="time">'+to12(s.start)+' – '+to12(s.end)+'</div><div><div class="title">'+(s.title||'—')+'</div><div class="meta">'+[s.room?('Room '+s.room):'',s.group?('Group '+s.group):'',s.type==='break'?'Break':''].filter(Boolean).join(' • ')+'</div></div>';tl.appendChild(el)}const running=slots.filter(s=>nowMin>=s._start&&nowMin<s._end);const showSingleView=show=>{$('#nowTitle').style.display=show?'':'none';$('#nowRow').style.display=show?'':'none';$('#nowProgress').style.display=show?'':'none';$('#nowCountdown').style.display=show?'':'none';$('#nowList').style.display=show?'none':'block'};if(running.length===0){showSingleView(true);$('#nowTitle').textContent='No class right now';$('#nowTime').textContent='—';$('#nowGroup').textContent='';$('#nowProg').style.width='0%';$('#nowCountdown').textContent=''}else if(running.length===1){const s=running[0];showSingleView(true);$('#nowTitle').textContent=s.title;$('#nowTime').textContent=to12(s.start)+' – '+to12(s.end);$('#nowGroup').textContent=s.group?('Group '+s.group):'';const span=Math.max(1,s._end-s._start),done=nowMin-s._start;$('#nowProg').style.width=Math.min(100,(done/span)*100)+'%';const left=s._end-nowMin;$('#nowCountdown').textContent=left>0?(left+' min left'):''}else{showSingleView(false);const list=$('#nowList');list.innerHTML='';running.forEach(s=>{const span=Math.max(1,s._end-s._start),done=nowMin-s._start,pct=Math.min(100,(done/span)*100),row=document.createElement('div');row.className='slot now';row.innerHTML='<div class="time">'+to12(s.start)+' – '+to12(s.end)+'</div><div><div class="title">'+(s.title||'—')+'</div><div class="meta">'+[s.room?('Room '+s.room):'',s.group?('Group '+s.group):''].filter(Boolean).join(' • ')+'</div><div class="progress" style="margin-top:8px"><span style="width:'+pct+'%"></span></div></div>';list.appendChild(row)})}const nextBatch=findNextBatch(slots,nowMin);if(nextBatch.length===0){$('#nextTitle').textContent='Finished for today ✅';$('#nextTime').textContent='—';$('#nextGroup').textContent='';const nxt=nextDayFirst(scheduleData,day);$('#tomorrowHint').textContent=nxt?('Next: '+nxt.day+' · '+nxt.first.title+' at '+to12(nxt.first.start)) : '' ;$('#nextTitle').style.display='';$('#nextTime').style.display='';$('#nextGroup').style.display='';$('#nextList').style.display='none';$('#nextList').innerHTML=''}else if(nextBatch.length===1){const s=nextBatch[0];$('#nextTitle').textContent=s.title;$('#nextTime').textContent=to12(s.start)+' – '+to12(s.end);$('#nextGroup').textContent=s.group?('Group '+s.group):'';$('#tomorrowHint').textContent='';$('#nextTitle').style.display='';$('#nextTime').style.display='';$('#nextGroup').style.display='';$('#nextList').style.display='none';$('#nextList').innerHTML=''}else{$('#tomorrowHint').textContent='';$('#nextTitle').style.display='none';$('#nextTime').style.display='none';$('#nextGroup').style.display='none';const list=$('#nextList');list.style.display='';list.innerHTML='';nextBatch.slice().sort((a,b)=>(a.group||'').localeCompare(b.group||'')||(a.title||'').localeCompare(b.title||'')).forEach(s=>{const row=document.createElement('div');row.className='slot';row.innerHTML='<div class="time">'+to12(s.start)+' – '+to12(s.end)+'</div><div><div class="title">'+(s.title||'—')+'</div><div class="meta">'+[s.room?('Room '+s.room):'',s.group?('Group '+s.group):''].filter(Boolean).join(' • ')+'</div></div>';list.appendChild(row)})}}
+function saveScheduleIDB(data){return new Promise((resolve,reject)=>{const req=indexedDB.open('schedule-db',1);req.onupgradeneeded=()=>{const db=req.result;db.createObjectStore('store')};req.onsuccess=()=>{const db=req.result;const tx=db.transaction('store','readwrite');tx.objectStore('store').put(data,'data');tx.oncomplete=()=>{db.close();resolve()};tx.onerror=(e)=>reject(e)};req.onerror=(e)=>reject(e)})}
+function loadScheduleIDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open('schedule-db',1);req.onupgradeneeded=()=>{const db=req.result;db.createObjectStore('store')};req.onsuccess=()=>{const db=req.result;const tx=db.transaction('store');const get=tx.objectStore('store').get('data');get.onsuccess=()=>{resolve(get.result||null);db.close()};get.onerror=(e)=>reject(e)};req.onerror=(e)=>reject(e)})}
+async function loadSchedule(){const token=localStorage.getItem('token');try{const res=await fetch('/api/schedule',{headers:{Authorization:'Bearer '+token}});if(res.ok){const data=await res.json();scheduleData=data;await saveScheduleIDB(data);applyTheme();render();return}}catch(e){}const cached=await loadScheduleIDB();if(cached){scheduleData=cached;applyTheme();render();return}fetch('schedule.json').then(r=>r.json()).then(d=>{scheduleData=d;applyTheme();render()})}
+function init(){applyTheme();const savedGroup=getGroup();$('#groupSel').value=savedGroup;$('#groupSel').addEventListener('change',e=>{setGroup(e.target.value);render()});$('#daySel').addEventListener('change',render);$('#themeSel').addEventListener('change',e=>{setTheme(e.target.value)});$('#resetBtn').addEventListener('click',()=>{localStorage.removeItem('schedule-db');render()});if(localStorage.getItem('token')){$('#loginPane').style.display='none';$('#schedulePane').style.display='block';loadSchedule()}else{$('#loginPane').style.display='block';$('#schedulePane').style.display='none';}}
+document.getElementById('loginButton').addEventListener('click',async()=>{const username=document.getElementById('usernameInput').value.trim();const password=document.getElementById('passwordInput').value.trim();if(!username||!password){document.getElementById('loginError').textContent='Enter credentials';return}try{const res=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})});const data=await res.json();if(data.token){localStorage.setItem('token',data.token);document.getElementById('loginError').textContent='';init()}else{document.getElementById('loginError').textContent='Login failed'}}catch(err){document.getElementById('loginError').textContent='Error'}});
+if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(()=>{})}
+document.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>
